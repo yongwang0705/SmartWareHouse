@@ -1,0 +1,106 @@
+pipeline:
+  id: pipeline_yongwang0705_SmartWareHouse_build_6ff8
+  name: pipeline_yongwang0705_SmartWareHouse_build_6ff8
+  stages:
+    - name: Build and Test Java Services
+      id: build_java
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      build-intelligence:
+        enabled: true
+      steps:
+        - name: Setup Java 21 and Maven
+          id: setup_java
+          run:
+            shell: bash
+            script: |-
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq openjdk-21-jdk maven
+              export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              java -version
+              mvn -version
+        - name: Build Gateway Service
+          id: build_gateway
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              cd smartwarehouse-gateway
+              mvn -B verify
+            report:
+              type: junit
+              paths:
+                - smartwarehouse-gateway/target/surefire-reports/*.xml
+        - name: Build Inventory Service
+          id: build_inventory
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              cd smartwarehouse-inventory
+              mvn -B verify
+            report:
+              type: junit
+              paths:
+                - smartwarehouse-inventory/target/surefire-reports/*.xml
+        - name: Build Order Service
+          id: build_order
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              cd smartwarehouse-order-service
+              mvn -B verify
+            report:
+              type: junit
+              paths:
+                - smartwarehouse-order-service/target/surefire-reports/*.xml
+        - name: Build Production Planning Service
+          id: build_production
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+              export PATH="$JAVA_HOME/bin:$PATH"
+              cd smartwarehouse-production-planning
+              mvn -B verify
+            report:
+              type: junit
+              paths:
+                - smartwarehouse-production-planning/target/surefire-reports/*.xml
+    - name: Build Frontend
+      id: build_frontend
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Build Frontend
+          id: frontend_build
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              cd smartwarehouse-frontend
+              npm ci
+              npm run build
+  tags:
+    onboarding: "true"
