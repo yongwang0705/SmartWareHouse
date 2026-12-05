@@ -72,7 +72,7 @@ The API Gateway is the single client entry point. The Order Service calls Invent
 over gRPC. The Production Planning Service (PPS) calls both Order Service and
 Inventory over gRPC. Each service owns a separate logical database on one PostgreSQL
 instance.
-![Uploading image.png…]()
+
 
 ```mermaid
 flowchart TB
