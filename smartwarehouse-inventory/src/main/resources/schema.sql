@@ -106,13 +106,56 @@ CREATE TABLE IF NOT EXISTS production_work_orders (
     completed_at TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS supplier (
+    id BIGSERIAL PRIMARY KEY,
+    code VARCHAR(50) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    contact_name VARCHAR(150),
+    email VARCHAR(255),
+    phone VARCHAR(50),
+    lead_time_days INT NOT NULL DEFAULT 7 CHECK (lead_time_days >= 0),
+    status VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_supplier_code UNIQUE (code)
+);
+
+-- Procurement header. Older development volumes may still have the legacy
+-- single-material shape (product_id / ordered_quantity); the ALTER statements
+-- below relax those columns so existing demo rows remain readable.
 CREATE TABLE IF NOT EXISTS purchase_orders (
     po_id BIGSERIAL PRIMARY KEY,
-    product_id BIGINT NOT NULL,
+    po_number VARCHAR(50),
     supplier_id BIGINT NOT NULL,
-    ordered_quantity INT NOT NULL,
-    status VARCHAR(30) NOT NULL DEFAULT 'SENT',
+    status VARCHAR(30) NOT NULL DEFAULT 'ORDERED',
     expected_delivery TIMESTAMP,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    received_at TIMESTAMP
+    received_at TIMESTAMP,
+    product_id BIGINT,
+    ordered_quantity INT
 );
+
+ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS po_number VARCHAR(50);
+ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS expected_delivery TIMESTAMP;
+ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS product_id BIGINT;
+ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS ordered_quantity INT;
+ALTER TABLE purchase_orders ALTER COLUMN product_id DROP NOT NULL;
+ALTER TABLE purchase_orders ALTER COLUMN ordered_quantity DROP NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_purchase_order_number
+    ON purchase_orders (po_number);
+
+CREATE TABLE IF NOT EXISTS purchase_order_line (
+    line_id BIGSERIAL PRIMARY KEY,
+    po_id BIGINT NOT NULL REFERENCES purchase_orders(po_id) ON DELETE CASCADE,
+    product_id BIGINT NOT NULL,
+    quantity INT NOT NULL CHECK (quantity > 0),
+    received_quantity INT NOT NULL DEFAULT 0
+        CHECK (received_quantity >= 0 AND received_quantity <= quantity),
+    CONSTRAINT uk_purchase_order_line UNIQUE (po_id, product_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_purchase_order_line_po
+    ON purchase_order_line (po_id);
+CREATE INDEX IF NOT EXISTS idx_purchase_order_supplier
+    ON purchase_orders (supplier_id);

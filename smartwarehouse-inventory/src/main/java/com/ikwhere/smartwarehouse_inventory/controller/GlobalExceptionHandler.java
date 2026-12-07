@@ -58,10 +58,17 @@ public class GlobalExceptionHandler {
         Throwable cause = exception.getMostSpecificCause();
         String detail = cause == null ? null : cause.getMessage();
 
-        String message = detail != null
-                && detail.contains("uk_warehouse_plot")
-                ? "A plot with this code already exists in this warehouse"
-                : "The request conflicts with existing data";
+        String message;
+        if (detail != null && detail.contains("uk_warehouse_plot")) {
+            message = "A plot with this code already exists in this warehouse";
+        } else if (detail != null && detail.contains("uk_supplier_code")) {
+            message = "A supplier with this code already exists";
+        } else if (detail != null
+                && detail.contains("uk_purchase_order_number")) {
+            message = "A purchase order with this number already exists";
+        } else {
+            message = "The request conflicts with existing data";
+        }
 
         return Map.of("error", message);
     }

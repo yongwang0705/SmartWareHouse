@@ -40,11 +40,18 @@ VALUES
     (101, 3, 'PLANNED'),
     (101, 1, 'IN_PRODUCTION');
 
-INSERT INTO purchase_orders (product_id, supplier_id, ordered_quantity, status, expected_delivery)
+INSERT INTO supplier
+    (code, name, contact_name, email, phone, lead_time_days, status)
 VALUES
-    (102, 1001, 500, 'SENT', CURRENT_TIMESTAMP + INTERVAL '7 days'),
-    (103, 1002, 1000, 'SENT', CURRENT_TIMESTAMP + INTERVAL '7 days'),
-    (101, 1003, 200, 'SENT', CURRENT_TIMESTAMP + INTERVAL '14 days');
+    ('SUP-NORTHWIND', 'Northwind Components', 'Dana Liu',
+     'orders@northwind.example', '+1 416 555 0101', 7, 'ACTIVE'),
+    ('SUP-PACIFIC', 'Pacific Parts Co.', 'Morgan Chen',
+     'supply@pacificparts.example', '+1 604 555 0102', 10, 'ACTIVE'),
+    ('SUP-MAPLE', 'Maple Manufacturing', 'Alex Tremblay',
+     'sales@maplemfg.example', '+1 514 555 0103', 14, 'ACTIVE'),
+    ('SUP-GLOBAL', 'Global Electronics Supply', 'Riley Singh',
+     'procurement@globalelectronics.example', '+1 647 555 0104', 21, 'ACTIVE')
+ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO warehouse (code, name, address, surface_area, status)
 VALUES
